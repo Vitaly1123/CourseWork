@@ -1,0 +1,74 @@
+@model List<FurnacePro.Models.OrderItem>
+@{
+    var order = ViewBag.Order as FurnacePro.Models.Order;
+    ViewData["Title"] = $"Замовлення #{order?.OrderId}";
+    ViewData["Subtitle"] = $"Від {order?.OrderDate:dd.MM.yyyy HH:mm}";
+}
+
+<div class="grid" style="grid-template-columns: 1fr 2fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Інформація</h2>
+        </div>
+        <div class="card-body">
+            @if(order != null) {
+                <p><strong>Клієнт:</strong> @order.ClientName</p>
+                <p><strong>Менеджер:</strong> @order.EmployeeName</p>
+                <p>
+                    <strong>Статус:</strong> 
+                    <span class="badge badge-info">@order.Status</span>
+                </p>
+                <hr style="border-color: var(--border-color); margin: 1rem 0;" />
+                <h3 class="text-accent fw-bold" style="font-size: 1.5rem;">
+                    Разом: @order.TotalAmount.ToString("N2") ₴
+                </h3>
+            }
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Позиції замовлення</h2>
+        </div>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>№</th>
+                        <th>Товар</th>
+                        <th>К-ть</th>
+                        <th>Ціна (₴)</th>
+                        <th>Знижка (₴)</th>
+                        <th>Сума (₴)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        int idx = 1;
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@idx</td>
+                                <td class="fw-bold">@item.ProductName</td>
+                                <td>@item.Quantity</td>
+                                <td>@item.UnitPrice.ToString("N2")</td>
+                                <td>@item.Discount.ToString("N2")</td>
+                                <td class="text-accent fw-bold">@item.LineTotal.ToString("N2")</td>
+                            </tr>
+                            idx++;
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">Порожньо</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<a href="~/Home/Orders" class="btn btn-outline">⬅ Повернутися до списку</a>

@@ -1,0 +1,50 @@
+@model List<Employee>
+@{
+    ViewData["Title"] = "Працівники";
+    ViewData["Subtitle"] = "Команда FurnacePro";
+}
+
+<div class="card">
+    <div class="card-header" style="flex-direction: column; align-items: stretch; gap: 1rem;">
+        <h2 class="card-title">Список працівників</h2>
+    </div>
+    
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>ПІБ</th>
+                    <th>Посада</th>
+                    <th>Телефон</th>
+                    <th>Email</th>
+                    <th>Дата найму</th>
+                    <th>Виконано замовлень</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var e in Model)
+                    {
+                        <tr>
+                            <td>#@e.EmployeeId</td>
+                            <td class="fw-bold">@e.FullName</td>
+                            <td><span class="badge badge-info">@e.Position</span></td>
+                            <td>@(e.Phone ?? "—")</td>
+                            <td>@(e.Email ?? "—")</td>
+                            <td>@e.HireDate.ToString("dd.MM.yyyy")</td>
+                            <td class="text-accent fw-bold" style="text-align: center;">@e.OrdersCount</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted">Немає даних для відображення</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

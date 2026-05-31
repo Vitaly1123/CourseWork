@@ -1,0 +1,90 @@
+@{
+    ViewData["Title"] = "Калькулятор вартості";
+    ViewData["Subtitle"] = "Динамічний розрахунок вартості замовлення зі знижками клієнта";
+}
+
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <div class="card-header">
+        <h2 class="card-title">Розрахунок позиції</h2>
+    </div>
+    <div class="card-body">
+        <form id="calcForm" method="post" onsubmit="event.preventDefault(); calculate();">
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label for="clientId" style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary);">Клієнт</label>
+                <select id="clientId" name="clientId" required style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-primary);">
+                    @foreach (var c in ViewBag.Clients)
+                    {
+                        <option value="@c.ClientId">@c.CompanyName (Знижка: @c.Discount%)</option>
+                    }
+                </select>
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label for="productId" style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary);">Товар</label>
+                <select id="productId" name="productId" required style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-primary);">
+                    @foreach (var p in ViewBag.Products)
+                    {
+                        <option value="@p.ProductId">@p.ProductName (Ціна: @p.UnitPrice ₴)</option>
+                    }
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label for="quantity" style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary);">Кількість</label>
+                <input type="number" min="1" id="quantity" name="quantity" value="1" required
+                       style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-primary);" />
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Розрахувати</button>
+        </form>
+
+        <div id="calcResult" style="display: none; margin-top: 1.5rem; padding: 1.5rem; background: rgba(255,107,0,0.1); border-left: 4px solid var(--accent-primary); border-radius: 4px;">
+            <h3 style="margin-top: 0; color: var(--text-primary); font-size: 1.1rem; margin-bottom: 0.5rem;">Результат:</h3>
+            <p style="margin-bottom: 0.25rem;">Клієнт: <strong id="resClient" class="text-primary"></strong></p>
+            <p style="margin-bottom: 0.25rem;">Товар: <strong id="resProduct" class="text-primary"></strong></p>
+            <p style="margin-bottom: 0.25rem;">Базова ціна: <span id="resPrice"></span> ₴ × <span id="resQty"></span> шт</p>
+            <p style="margin-bottom: 0.5rem;">Знижка: <strong id="resDiscount" class="text-accent"></strong>%</p>
+            <p style="font-size: 1.5rem; font-weight: 700; color: var(--accent-primary); margin: 0;">
+                До сплати: <span id="resTotal"></span> ₴
+            </p>
+        </div>
+        
+        <div id="calcError" style="display: none; margin-top: 1.5rem; padding: 1.5rem; background: rgba(239,68,68,0.1); border-left: 4px solid #ef4444; border-radius: 4px; color: #fca5a5;">
+        </div>
+    </div>
+</div>
+
+<script>
+async function calculate() {
+    const formElement = document.getElementById('calcForm');
+    const params = new URLSearchParams(new FormData(formElement));
+    
+    try {
+        const response = await fetch('/Home/CalculateOrder', {
+            method: 'POST',
+            body: params
+        });
+        const result = await response.json();
+        
+        if (result.success) {
+            document.getElementById('calcError').style.display = 'none';
+            document.getElementById('calcResult').style.display = 'block';
+            
+            document.getElementById('resClient').textContent = result.clientName;
+            document.getElementById('resProduct').textContent = result.productName;
+            document.getElementById('resPrice').textContent = result.unitPrice.toFixed(2);
+            document.getElementById('resQty').textContent = result.quantity;
+            document.getElementById('resDiscount').textContent = result.discountPercent;
+            document.getElementById('resTotal').textContent = result.lineTotal.toFixed(2);
+        } else {
+            document.getElementById('calcResult').style.display = 'none';
+            document.getElementById('calcError').style.display = 'block';
+            document.getElementById('calcError').textContent = 'Помилка: ' + result.error;
+        }
+    } catch (e) {
+        document.getElementById('calcResult').style.display = 'none';
+        document.getElementById('calcError').style.display = 'block';
+        document.getElementById('calcError').textContent = 'Помилка запиту: ' + e;
+    }
+}
+</script>

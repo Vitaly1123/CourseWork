@@ -1,0 +1,91 @@
+@model List<Product>
+@{
+    ViewData["Title"] = "Каталог продукції";
+    ViewData["Subtitle"] = "Перелік пічного обладнання та комплектуючих";
+}
+
+<div class="card">
+    <div class="card-header" style="flex-direction: column; align-items: stretch; gap: 1rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2 class="card-title">Товари та обладнання</h2>
+            <a href="/Home/AddProduct" class="btn btn-primary">
+                <span>➕</span> Додати товар
+            </a>
+        </div>
+        
+        <form method="get" action="/Home/Products" style="display: flex; flex-wrap: wrap; gap: 1rem; padding: 1rem; background: var(--bg-surface-hover); border-radius: 8px; border: 1px solid var(--border-light);">
+            <div style="flex: 2; min-width: 200px;">
+                <label style="display: block; font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.25rem;">Пошук за назвою</label>
+                <input type="text" name="searchName" value="@ViewBag.SearchName" placeholder="Введіть назву..." style="width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 6px;" />
+            </div>
+            <div style="flex: 1; min-width: 150px;">
+                <label style="display: block; font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.25rem;">Категорія</label>
+                <select name="category" style="width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 6px;">
+                    <option value="">Всі категорії</option>
+                    @if(ViewBag.Categories != null)
+                    {
+                        foreach (var cat in (List<string>)ViewBag.Categories)
+                        {
+                            <option value="@cat" selected="@(ViewBag.Category == cat)">@cat</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div style="flex: 1; min-width: 150px;">
+                <label style="display: block; font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.25rem;">Сортування</label>
+                <select name="sortOrder" style="width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 6px;">
+                    <option value="">За абеткою (за замовчуванням)</option>
+                    <option value="price_desc" selected="@(ViewBag.SortOrder == "price_desc")">Найдорожчі</option>
+                    <option value="price_asc" selected="@(ViewBag.SortOrder == "price_asc")">Найдешевші</option>
+                </select>
+            </div>
+            <div style="display: flex; align-items: flex-end; gap: 0.5rem;">
+                <button type="submit" class="btn btn-primary" style="padding: 0.5rem 1rem;">Застосувати</button>
+                <a href="/Home/Products" class="btn btn-outline" style="padding: 0.5rem 1rem;">Скинути</a>
+            </div>
+        </form>
+    </div>
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Назва</th>
+                    <th>Категорія</th>
+                    <th>Ціна (₴)</th>
+                    <th>Вага (кг)</th>
+                    <th>Залишок</th>
+                    <th>Дії</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var p in Model)
+                    {
+                        <tr>
+                            <td>#@p.ProductId</td>
+                            <td class="fw-bold">@p.ProductName</td>
+                            <td><span class="badge badge-info">@p.CategoryName</span></td>
+                            <td class="text-accent fw-bold">@p.UnitPrice.ToString("N2")</td>
+                            <td>@(p.WeightKg?.ToString("N2") ?? "—")</td>
+                            <td class="@(p.StockQuantity == 0 ? "text-accent fw-bold" : "")">@p.StockQuantity шт.</td>
+                            <td>
+                                <form method="post" action="/Home/DeleteProduct" style="display:inline;" onsubmit="return confirm('Ви впевнені, що хочете видалити цей товар? Він буде прихований з каталогу.');">
+                                    <input type="hidden" name="id" value="@p.ProductId" />
+                                    <button type="submit" class="btn btn-sm btn-outline" style="border-color: #ef4444; color: #ef4444; padding: 0.25rem 0.5rem;" title="Видалити">🗑</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">Немає даних для відображення</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

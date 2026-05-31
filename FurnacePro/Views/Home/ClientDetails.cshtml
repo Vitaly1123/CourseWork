@@ -1,0 +1,144 @@
+@{
+    ViewData["Title"] = "Деталі клієнта";
+    ViewData["Subtitle"] = "Детальна інформація про клієнта";
+    var client = ViewBag.Client as FurnacePro.Models.Client;
+    var orders = ViewBag.Orders as List<FurnacePro.Models.Order> ?? new List<FurnacePro.Models.Order>();
+}
+
+@if (client != null)
+{
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+        <!-- Картка інформації -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">👤 @client.CompanyName</h2>
+            </div>
+            <div style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem;">
+                <div style="display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 1.5rem; align-items: center;">
+                    <span style="font-size: 0.8rem; color: var(--text-secondary); font-weight: 600;">ID:</span>
+                    <span><span class="badge badge-id">#@client.ClientId</span></span>
+
+                    <span style="font-size: 0.8rem; color: var(--text-secondary); font-weight: 600;">Контактна особа:</span>
+                    <span>@(client.ContactName ?? "—")</span>
+
+                    <span style="font-size: 0.8rem; color: var(--text-secondary); font-weight: 600;">Телефон:</span>
+                    <span class="text-mono">@(client.Phone ?? "—")</span>
+
+                    <span style="font-size: 0.8rem; color: var(--text-secondary); font-weight: 600;">Email:</span>
+                    <span>@(client.Email ?? "—")</span>
+
+                    <span style="font-size: 0.8rem; color: var(--text-secondary); font-weight: 600;">Адреса:</span>
+                    <span>@(client.Address ?? "—")</span>
+
+                    <span style="font-size: 0.8rem; color: var(--text-secondary); font-weight: 600;">Дата реєстрації:</span>
+                    <span>@client.RegisteredAt.ToString("dd.MM.yyyy HH:mm")</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Картка знижки + статистика -->
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+            <!-- Знижка -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">💰 Знижка клієнта</h2>
+                </div>
+                <div style="padding: 1.5rem;">
+                    <div style="text-align: center; margin-bottom: 1rem;">
+                        <span style="font-size: 2.5rem; font-weight: 800; color: var(--accent-primary);">@client.Discount.ToString("N1")%</span>
+                        <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.25rem;">Поточна знижка</div>
+                    </div>
+                    <form method="post" action="/Home/UpdateClientDiscount" style="display: flex; gap: 0.75rem; align-items: flex-end;">
+                        <input type="hidden" name="clientId" value="@client.ClientId" />
+                        <div style="flex: 1;">
+                            <label style="display: block; font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.25rem;">Нова знижка (%)</label>
+                            <input type="number" name="discount" value="@client.Discount" min="0" max="100" step="0.5"
+                                   style="width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 6px;" />
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="padding: 0.5rem 1rem;">Оновити</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Статистика -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="stat-card stat-card--orders">
+                    <div class="stat-icon">📋</div>
+                    <div class="stat-info">
+                        <span class="stat-value">@ViewBag.OrderCount</span>
+                        <span class="stat-label">Замовлень</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-card--revenue">
+                    <div class="stat-icon">💵</div>
+                    <div class="stat-info">
+                        <span class="stat-value">@(((decimal)ViewBag.TotalSpent).ToString("N0")) ₴</span>
+                        <span class="stat-label">Загальна сума</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Замовлення клієнта -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">📋 Замовлення клієнта (@orders.Count)</h2>
+        </div>
+        @if (orders.Any())
+        {
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Дата</th>
+                            <th>Менеджер</th>
+                            <th>Сума</th>
+                            <th>Статус</th>
+                            <th>Примітки</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var o in orders)
+                        {
+                            var statusClass = o.Status switch
+                            {
+                                "Виконано" => "badge-success",
+                                "В обробці" or "Виконується" => "badge-warning",
+                                "Скасовано" => "badge-danger",
+                                _ => "badge-info"
+                            };
+                            <tr style="cursor: pointer;" onclick="window.location='/Home/OrderDetails/@o.OrderId'">
+                                <td><span class="badge badge-id">#@o.OrderId</span></td>
+                                <td>@o.OrderDate.ToString("dd.MM.yyyy")</td>
+                                <td>@o.EmployeeName</td>
+                                <td class="text-bold">@o.TotalAmount.ToString("N2") ₴</td>
+                                <td><span class="badge @statusClass">@o.Status</span></td>
+                                <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">@(o.Notes ?? "—")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div style="padding: 2rem; text-align: center; color: var(--text-secondary);">
+                <div style="font-size: 2rem; margin-bottom: 0.5rem;">📭</div>
+                <p>У цього клієнта ще немає замовлень.</p>
+            </div>
+        }
+    </div>
+
+    <div style="margin-top: 1rem;">
+        <a href="/Home/Clients" class="btn btn-outline" style="padding: 0.5rem 1.2rem;">← Назад до клієнтів</a>
+    </div>
+}
+else
+{
+    <div class="card" style="padding: 2rem; text-align: center;">
+        <p>Клієнта не знайдено.</p>
+        <a href="/Home/Clients" class="btn btn-outline" style="margin-top: 1rem;">← Назад до клієнтів</a>
+    </div>
+}

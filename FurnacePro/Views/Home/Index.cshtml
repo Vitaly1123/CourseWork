@@ -1,0 +1,123 @@
+@{
+    ViewData["Title"] = "Дашборд";
+    ViewData["Subtitle"] = "Огляд системи обліку пічного обладнання";
+}
+
+<div class="stats-grid">
+    <div class="stat-card stat-card--clients">
+        <div class="stat-icon">👥</div>
+        <div class="stat-info">
+            <span class="stat-value">@ViewBag.ClientCount</span>
+            <span class="stat-label">Клієнтів</span>
+        </div>
+    </div>
+    <div class="stat-card stat-card--products">
+        <div class="stat-icon">🏭</div>
+        <div class="stat-info">
+            <span class="stat-value">@ViewBag.ProductCount</span>
+            <span class="stat-label">Продуктів</span>
+        </div>
+    </div>
+    <div class="stat-card stat-card--orders">
+        <div class="stat-icon">📋</div>
+        <div class="stat-info">
+            <span class="stat-value">@ViewBag.OrderCount</span>
+            <span class="stat-label">Всіх Замовлень</span>
+        </div>
+    </div>
+    <div class="stat-card stat-card--employees">
+        <div class="stat-icon">👨‍💼</div>
+        <div class="stat-info">
+            <span class="stat-value">@ViewBag.EmployeeCount</span>
+            <span class="stat-label">Працівників</span>
+        </div>
+    </div>
+    <div class="stat-card stat-card--neworders">
+        <div class="stat-icon">🆕</div>
+        <div class="stat-info">
+            <span class="stat-value">@ViewBag.NewOrdersCount</span>
+            <span class="stat-label">Нових Замовлень</span>
+        </div>
+    </div>
+    <div class="stat-card stat-card--completed">
+        <div class="stat-icon">✅</div>
+        <div class="stat-info">
+            <span class="stat-value">@ViewBag.CompletedOrdersCount</span>
+            <span class="stat-label">Виконаних</span>
+        </div>
+    </div>
+    <div class="stat-card stat-card--average">
+        <div class="stat-icon">📈</div>
+        <div class="stat-info">
+            <span class="stat-value">@(((decimal)ViewBag.AverageOrderValue).ToString("N0")) ₴</span>
+            <span class="stat-label">Середній чек</span>
+        </div>
+    </div>
+    <div class="stat-card stat-card--revenue">
+        <div class="stat-icon">💰</div>
+        <div class="stat-info">
+            <span class="stat-value">@(((decimal)ViewBag.TotalRevenue).ToString("N0")) ₴</span>
+            <span class="stat-label">Загальна виручка</span>
+        </div>
+    </div>
+</div>
+
+<div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 1.5rem;">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Топ Клієнти (за знижкою)</h2>
+            <a asp-action="Clients" class="btn btn-sm btn-outline">Всі клієнти →</a>
+        </div>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Компанія</th>
+                        <th>Контакт</th>
+                        <th>Знижка</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in (List<FurnacePro.Models.Client>)ViewBag.TopClients)
+                    {
+                        <tr>
+                            <td class="fw-bold">@c.CompanyName</td>
+                            <td>@(c.ContactName ?? "—")</td>
+                            <td><span class="badge badge-success">@c.Discount %</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Останні замовлення</h2>
+            <a asp-action="Orders" class="btn btn-sm btn-outline">Всі замовлення →</a>
+        </div>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Дата</th>
+                        <th>Сума</th>
+                        <th>Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var o in (List<FurnacePro.Models.Order>)ViewBag.RecentOrders)
+                    {
+                        <tr>
+                            <td><span class="badge badge-info">#@o.OrderId</span></td>
+                            <td>@o.OrderDate.ToString("dd.MM.yyyy")</td>
+                            <td class="text-right fw-bold text-accent">@o.TotalAmount.ToString("N0") ₴</td>
+                            <td><span class="badge">@o.Status</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

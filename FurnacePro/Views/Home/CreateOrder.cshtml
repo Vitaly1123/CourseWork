@@ -1,0 +1,195 @@
+@{
+    ViewData["Title"] = "Створити замовлення";
+    ViewData["Subtitle"] = "Оформлення нового замовлення";
+}
+
+<div class="card" style="margin: 0 auto;">
+    <div class="card-header">
+        <h2 class="card-title">Нове замовлення</h2>
+    </div>
+    <div class="card-body">
+        <form id="createOrderForm" onsubmit="event.preventDefault(); submitOrder();">
+            <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
+                <div class="form-group" style="flex: 1;">
+                    <label for="clientId" style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary);">Клієнт</label>
+                    <select id="clientId" name="clientId" required 
+                            style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-primary);">
+                        @foreach (var c in ViewBag.Clients)
+                        {
+                            <option value="@c.ClientId">@c.CompanyName (Знижка: @c.Discount%)</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="form-group" style="flex: 1;">
+                    <label for="employeeId" style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary);">Працівник (Відповідальний)</label>
+                    <select id="employeeId" name="employeeId" required 
+                            style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-primary);">
+                        @foreach (var e in ViewBag.Employees)
+                        {
+                            <option value="@e.EmployeeId">@e.LastName @e.FirstName</option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <h3 style="margin-bottom: 1rem; color: var(--text-primary); font-size: 1.1rem;">Товари</h3>
+                
+                <div id="orderItemsContainer">
+                    <div class="order-item-row" style="display: flex; gap: 1rem; margin-bottom: 1rem; align-items: flex-end;">
+                        <div style="flex: 3;">
+                            <label style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary); font-size: 0.9rem;">Оберіть товар</label>
+                            <select class="product-select" required 
+                                    style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-primary);">
+                                <option value="">-- Виберіть товар --</option>
+                                @foreach (var p in ViewBag.Products)
+                                {
+                                    <option value="@p.ProductId" data-stock="@p.StockQuantity">@p.ProductName (Залишок: @p.StockQuantity шт. | Ціна: @p.UnitPrice ₴)</option>
+                                }
+                            </select>
+                        </div>
+                        <div style="flex: 1;">
+                            <label style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary); font-size: 0.9rem;">Кількість</label>
+                            <input type="number" class="quantity-input" min="1" value="1" required 
+                                   style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-primary);" />
+                        </div>
+                        <div>
+                            <button type="button" class="btn btn-secondary remove-item-btn" style="padding: 0.75rem; background: #ef4444; color: white; border: none;">🗑</button>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" id="addItemBtn" class="btn btn-secondary" style="margin-top: 0.5rem;">+ Додати ще товар</button>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label for="notes" style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary);">Примітки</label>
+                <textarea id="notes" name="notes" rows="2"
+                          style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-primary); resize: vertical;"></textarea>
+            </div>
+
+            <div id="orderError" style="display: none; margin-bottom: 1rem; padding: 1rem; background: rgba(239,68,68,0.1); border-left: 4px solid #ef4444; border-radius: 4px; color: #fca5a5;"></div>
+
+            <div style="display: flex; gap: 1rem;">
+                <button type="submit" class="btn btn-primary" style="flex: 1;">Створити замовлення</button>
+                <a href="/Home/Orders" class="btn btn-secondary" style="flex: 1; text-align: center; text-decoration: none;">Скасувати</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const container = document.getElementById('orderItemsContainer');
+        const addItemBtn = document.getElementById('addItemBtn');
+
+        // Template row
+        const templateRow = container.querySelector('.order-item-row').cloneNode(true);
+
+        addItemBtn.addEventListener('click', () => {
+            const newRow = templateRow.cloneNode(true);
+            newRow.querySelector('.product-select').value = "";
+            newRow.querySelector('.quantity-input').value = "1";
+            container.appendChild(newRow);
+            attachRemoveEvent(newRow.querySelector('.remove-item-btn'));
+            attachStockValidation(newRow.querySelector('.product-select'), newRow.querySelector('.quantity-input'));
+        });
+
+        function attachRemoveEvent(btn) {
+            btn.addEventListener('click', (e) => {
+                const row = e.target.closest('.order-item-row');
+                if (container.querySelectorAll('.order-item-row').length > 1) {
+                    row.remove();
+                } else {
+                    alert('Замовлення має містити хоча б один товар.');
+                }
+            });
+        }
+        
+        function attachStockValidation(select, input) {
+            select.addEventListener('change', (e) => {
+                const option = select.options[select.selectedIndex];
+                if (option.value) {
+                    const stock = parseInt(option.getAttribute('data-stock'));
+                    input.max = stock;
+                    if (parseInt(input.value) > stock) {
+                        input.value = stock;
+                    }
+                }
+            });
+            input.addEventListener('input', (e) => {
+                const option = select.options[select.selectedIndex];
+                if (option.value) {
+                    const stock = parseInt(option.getAttribute('data-stock'));
+                    if (parseInt(input.value) > stock) {
+                        input.value = stock;
+                        alert(`Максимальна доступна кількість: ${stock} шт.`);
+                    }
+                }
+            });
+        }
+
+        // Attach events to first row
+        attachRemoveEvent(container.querySelector('.remove-item-btn'));
+        attachStockValidation(container.querySelector('.product-select'), container.querySelector('.quantity-input'));
+    });
+
+    async function submitOrder() {
+        const clientId = document.getElementById('clientId').value;
+        const employeeId = document.getElementById('employeeId').value;
+        const notes = document.getElementById('notes').value;
+
+        const items = [];
+        const rows = document.querySelectorAll('.order-item-row');
+        
+        for(let row of rows) {
+            const productId = row.querySelector('.product-select').value;
+            const quantity = parseInt(row.querySelector('.quantity-input').value);
+            
+            if(!productId) {
+                showError('Будь ласка, оберіть товар у всіх рядках.');
+                return;
+            }
+            if(quantity <= 0 || isNaN(quantity)) {
+                showError('Кількість має бути більше нуля.');
+                return;
+            }
+            items.push({ ProductId: parseInt(productId), Quantity: quantity });
+        }
+
+        if(items.length === 0) {
+            showError('Додайте хоча б один товар.');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('clientId', clientId);
+        formData.append('employeeId', employeeId);
+        formData.append('notes', notes);
+        formData.append('itemsJson', JSON.stringify(items));
+
+        try {
+            const response = await fetch('/Home/CreateOrder', {
+                method: 'POST',
+                body: formData
+            });
+            const result = await response.json();
+            
+            if (result.success) {
+                window.location.href = '/Home/Orders';
+            } else {
+                showError('Помилка: ' + result.error);
+            }
+        } catch (e) {
+            showError('Помилка запиту: ' + e);
+        }
+    }
+
+    function showError(msg) {
+        const errorDiv = document.getElementById('orderError');
+        errorDiv.textContent = msg;
+        errorDiv.style.display = 'block';
+        window.scrollTo(0, errorDiv.offsetTop);
+    }
+</script>

@@ -1,0 +1,67 @@
+@model List<Client>
+@{
+    ViewData["Title"] = "Клієнти";
+    ViewData["Subtitle"] = "Перелік усіх клієнтів підприємства";
+}
+
+<div class="card">
+    <div class="card-header" style="flex-direction: column; align-items: stretch; gap: 1rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2 class="card-title">👥 Клієнти (@Model.Count)</h2>
+            <a href="/Home/AddClient" class="btn btn-primary" style="padding: 0.5rem 1.2rem; font-size: 0.85rem;">➕ Додати клієнта</a>
+        </div>
+        <form method="get" action="/Home/Clients" style="display: flex; flex-wrap: wrap; gap: 1rem; padding: 1rem; background: var(--bg-surface-hover); border-radius: 8px; border: 1px solid var(--border-light);">
+            <div style="flex: 2; min-width: 200px;">
+                <label style="display: block; font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.25rem;">Пошук за назвою або ім'ям</label>
+                <input type="text" name="searchName" value="@ViewBag.SearchName" placeholder="Введіть назву..." style="width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 6px;" />
+            </div>
+            <div style="flex: 1; min-width: 150px;">
+                <label style="display: block; font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.25rem;">Сортування</label>
+                <select name="sortOrder" style="width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 6px;">
+                    <option value="">За абеткою (за замовчуванням)</option>
+                    <option value="discount_desc" selected="@(ViewBag.SortOrder == "discount_desc")">Найбільша знижка</option>
+                    <option value="discount_asc" selected="@(ViewBag.SortOrder == "discount_asc")">Найменша знижка</option>
+                    <option value="reg_desc" selected="@(ViewBag.SortOrder == "reg_desc")">Нові клієнти</option>
+                    <option value="reg_asc" selected="@(ViewBag.SortOrder == "reg_asc")">Старі клієнти</option>
+                </select>
+            </div>
+            <div style="display: flex; align-items: flex-end; gap: 0.5rem;">
+                <button type="submit" class="btn btn-primary" style="padding: 0.5rem 1rem;">Застосувати</button>
+                <a href="/Home/Clients" class="btn btn-outline" style="padding: 0.5rem 1rem;">Скинути</a>
+            </div>
+        </form>
+    </div>
+    <div class="table-container">
+        <table class="data-table" id="clients-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Компанія</th>
+                    <th>Контактна особа</th>
+                    <th>Телефон</th>
+                    <th>Email</th>
+                    <th>Знижка</th>
+                    <th>Дата реєстрації</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr style="cursor: pointer;" onclick="window.location='/Home/ClientDetails/@c.ClientId'">
+                        <td><span class="badge badge-id">#@c.ClientId</span></td>
+                        <td class="text-bold">@c.CompanyName</td>
+                        <td>@(c.ContactName ?? "—")</td>
+                        <td class="text-mono">@(c.Phone ?? "—")</td>
+                        <td>@(c.Email ?? "—")</td>
+                        <td>
+                            <span class="badge @(c.Discount > 0 ? "badge-discount" : "")">
+                                @c.Discount.ToString("N1")%
+                            </span>
+                        </td>
+                        <td>@c.RegisteredAt.ToString("dd.MM.yyyy")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

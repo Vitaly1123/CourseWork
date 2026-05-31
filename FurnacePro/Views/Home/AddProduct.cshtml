@@ -1,0 +1,60 @@
+@{
+    ViewData["Title"] = "Додати товар";
+    ViewData["Subtitle"] = "Створення нового товару у каталозі";
+}
+
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <div class="card-header">
+        <h2 class="card-title">Новий товар</h2>
+    </div>
+    <div class="card-body">
+        <form method="post" action="/Home/AddProduct">
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label for="ProductName" style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary);">Назва товару</label>
+                <input type="text" id="ProductName" name="ProductName" required 
+                       style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-primary);" />
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label for="CategoryId" style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary);">Категорія</label>
+                <select id="CategoryId" name="CategoryId" required 
+                        style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-primary);">
+                    @foreach (var c in ViewBag.Categories)
+                    {
+                        <option value="@c.CategoryId">@c.CategoryName</option>
+                    }
+                </select>
+            </div>
+
+            <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                <div class="form-group" style="flex: 1;">
+                    <label for="UnitPrice" style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary);">Ціна (₴)</label>
+                    <input type="number" step="0.01" min="0.01" id="UnitPrice" name="UnitPrice" required 
+                           style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-primary);" />
+                </div>
+                <div class="form-group" style="flex: 1;">
+                    <label for="StockQuantity" style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary);">Залишок на складі</label>
+                    <input type="number" min="0" id="StockQuantity" name="StockQuantity" required value="0"
+                           style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-primary);" />
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label for="WeightKg" style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary);">Вага (кг) - необов'язково</label>
+                <input type="number" step="0.01" min="0" id="WeightKg" name="WeightKg" 
+                       style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-primary);" />
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label for="Description" style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary);">Опис</label>
+                <textarea id="Description" name="Description" rows="3"
+                          style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-primary); resize: vertical;"></textarea>
+            </div>
+
+            <div style="display: flex; gap: 1rem;">
+                <button type="submit" class="btn btn-primary" style="flex: 1;">Зберегти</button>
+                <a href="/Home/Products" class="btn btn-secondary" style="flex: 1; text-align: center; text-decoration: none;">Скасувати</a>
+            </div>
+        </form>
+    </div>
+</div>

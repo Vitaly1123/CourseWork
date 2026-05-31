@@ -1,0 +1,109 @@
+@model IReadOnlyList<FurnacePro.Services.QueryDemoService.QueryDemo>
+@{
+    ViewData["Title"] = "Демонстрація запитів";
+    ViewData["Subtitle"] = "Тестування складних SQL-запитів до бази даних";
+}
+
+<div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+    @if(Model != null)
+    {
+        for(int i = 0; i < Model.Count; i++)
+        {
+            var q = Model[i];
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">@q.Title</h2>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted" style="margin-bottom: 1rem; font-size: 0.875rem;">Демонстрація запиту з використанням різних SQL конструкцій.</p>
+                    <button class="btn btn-outline" style="width: 100%;" onclick="runQuery(@i)">Виконати</button>
+                </div>
+            </div>
+        }
+    }
+</div>
+
+<div id="queryResultContainer" style="display: none; margin-top: 2rem;">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title" id="resTitle">Результат</h2>
+            <div class="card-actions">
+                <span class="badge badge-success" id="resCount"></span>
+            </div>
+        </div>
+        <div class="card-body" style="padding-bottom: 0;">
+            <p style="margin-bottom: 1rem;"><strong>SQL:</strong></p>
+            <pre id="resSql" style="background: var(--bg-dark); padding: 1rem; border-radius: 8px; overflow-x: auto; color: #a9b7c6; font-family: monospace; font-size: 0.875rem; margin-bottom: 1.5rem;"></pre>
+        </div>
+        <div class="table-container" id="resTableContainer">
+            <table class="data-table" id="resTable">
+                <thead>
+                    <tr id="resTableHead"></tr>
+                </thead>
+                <tbody id="resTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+async function runQuery(index) {
+    try {
+        const response = await fetch(`/Home/RunQuery?index=${index}`);
+        const result = await response.json();
+        
+        if (result.success) {
+            document.getElementById('queryResultContainer').style.display = 'block';
+            document.getElementById('resTitle').textContent = result.title;
+            document.getElementById('resCount').textContent = `Рядків: ${result.rowCount}`;
+            document.getElementById('resSql').textContent = result.sql;
+            
+            const thead = document.getElementById('resTableHead');
+            const tbody = document.getElementById('resTableBody');
+            
+            thead.innerHTML = '';
+            tbody.innerHTML = '';
+            
+            // Збираємо заголовки
+            if (result.columns && result.columns.length > 0) {
+                result.columns.forEach(col => {
+                    const th = document.createElement('th');
+                    th.textContent = col;
+                    thead.appendChild(th);
+                });
+            }
+            
+            // Збираємо дані
+            if (result.data && result.data.length > 0) {
+                result.data.forEach(row => {
+                    const tr = document.createElement('tr');
+                    result.columns.forEach(col => {
+                        const td = document.createElement('td');
+                        let val = row[col];
+                        // Просте форматування
+                        if (val === null) val = 'NULL';
+                        td.textContent = val;
+                        tr.appendChild(td);
+                    });
+                    tbody.appendChild(tr);
+                });
+            } else {
+                const tr = document.createElement('tr');
+                const td = document.createElement('td');
+                td.colSpan = result.columns.length || 1;
+                td.className = 'text-center text-muted';
+                td.textContent = 'Немає даних';
+                tr.appendChild(td);
+                tbody.appendChild(tr);
+            }
+            
+            // Плавна прокрутка до результатів
+            document.getElementById('queryResultContainer').scrollIntoView({ behavior: 'smooth' });
+        } else {
+            alert('Помилка: ' + result.error);
+        }
+    } catch (e) {
+        alert('Помилка виконання запиту: ' + e);
+    }
+}
+</script>

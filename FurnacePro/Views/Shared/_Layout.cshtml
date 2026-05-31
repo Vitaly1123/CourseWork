@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — FurnacePro</title>
+    <meta name="description" content="FurnacePro — система обліку для виробництва пічного обладнання" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">🔥</div>
+            <div class="brand-text">
+                <span class="brand-name">FurnacePro</span>
+                <span class="brand-sub">Система обліку</span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <a asp-controller="Home" asp-action="Index" class="nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")" id="nav-dashboard">
+                <span class="nav-icon">📊</span><span class="nav-label">Дашборд</span>
+            </a>
+            <a asp-controller="Home" asp-action="Clients" class="nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "Clients" ? "active" : "")" id="nav-clients">
+                <span class="nav-icon">👥</span><span class="nav-label">Клієнти</span>
+            </a>
+            <a asp-controller="Home" asp-action="Employees" class="nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "Employees" ? "active" : "")" id="nav-employees">
+                <span class="nav-icon">👷</span><span class="nav-label">Працівники</span>
+            </a>
+            <a asp-controller="Home" asp-action="Products" class="nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "Products" ? "active" : "")" id="nav-products">
+                <span class="nav-icon">🏭</span><span class="nav-label">Каталог</span>
+            </a>
+            <a asp-controller="Home" asp-action="Orders" class="nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "Orders" ? "active" : "")" id="nav-orders">
+                <span class="nav-icon">📋</span><span class="nav-label">Замовлення</span>
+            </a>
+            <a asp-controller="Home" asp-action="Calculator" class="nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "Calculator" ? "active" : "")" id="nav-calculator">
+                <span class="nav-icon">🧮</span><span class="nav-label">Калькулятор</span>
+            </a>
+            <a asp-controller="Home" asp-action="Queries" class="nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "Queries" ? "active" : "")" id="nav-queries">
+                <span class="nav-icon">🗃️</span><span class="nav-label">SQL-запити</span>
+            </a>
+        </nav>
+
+    </aside>
+    <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+        <span></span><span></span><span></span>
+    </button>
+    <main class="main-content">
+        <header class="page-header">
+            <h1 class="page-title">@ViewData["Title"]</h1>
+            @if (ViewData["Subtitle"] != null)
+            {
+                <p class="page-subtitle">@ViewData["Subtitle"]</p>
+            }
+        </header>
+        @if (ViewBag.Error != null || TempData["Error"] != null)
+        {
+            <div class="alert alert-error" style="background: rgba(239,68,68,0.1); border-left: 4px solid #ef4444; color: #b91c1c; padding: 1rem; margin: 1rem 2rem; border-radius: 4px;">
+                <span class="alert-icon">⚠️</span>
+                <span>@(ViewBag.Error ?? TempData["Error"])</span>
+            </div>
+        }
+        <div class="page-body">
+            @RenderBody()
+        </div>
+    </main>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <script src="~/js/site.js"></script>
+</body>
+</html>

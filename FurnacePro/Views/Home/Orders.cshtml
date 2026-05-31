@@ -1,0 +1,107 @@
+@model List<Order>
+@{
+    ViewData["Title"] = "Замовлення";
+    ViewData["Subtitle"] = "Управління замовленнями та їх статусами";
+}
+
+<div class="card">
+    <div class="card-header" style="flex-direction: column; align-items: stretch; gap: 1rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2 class="card-title">Список замовлень</h2>
+            <a href="/Home/CreateOrder" class="btn btn-primary">
+                <span>🛒</span> Створити замовлення
+            </a>
+        </div>
+        
+        <form method="get" action="/Home/Orders" style="display: flex; flex-wrap: wrap; gap: 1rem; padding: 1rem; background: var(--bg-surface-hover); border-radius: 8px; border: 1px solid var(--border-light);">
+            <div style="flex: 1; min-width: 120px;">
+                <label style="display: block; font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.25rem;">ID замовлення</label>
+                <input type="number" name="searchId" value="@ViewBag.SearchId" placeholder="Напр. 18" style="width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 6px;" />
+            </div>
+            <div style="flex: 1; min-width: 130px;">
+                <label style="display: block; font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.25rem;">З дати</label>
+                <input type="date" name="dateFrom" value="@ViewBag.DateFrom" style="width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 6px;" />
+            </div>
+            <div style="flex: 1; min-width: 130px;">
+                <label style="display: block; font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.25rem;">По дату</label>
+                <input type="date" name="dateTo" value="@ViewBag.DateTo" style="width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 6px;" />
+            </div>
+            <div style="flex: 1; min-width: 150px;">
+                <label style="display: block; font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.25rem;">Статус</label>
+                <select name="statusFilter" style="width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 6px;">
+                    <option value="">Всі статуси</option>
+                    <option value="Новий" selected="@(ViewBag.StatusFilter == "Новий")">Новий</option>
+                    <option value="В обробці" selected="@(ViewBag.StatusFilter == "В обробці")">В обробці</option>
+                    <option value="Виконується" selected="@(ViewBag.StatusFilter == "Виконується")">Виконується</option>
+                    <option value="Виконано" selected="@(ViewBag.StatusFilter == "Виконано")">Виконано</option>
+                    <option value="Скасовано" selected="@(ViewBag.StatusFilter == "Скасовано")">Скасовано</option>
+                </select>
+            </div>
+            <div style="flex: 1; min-width: 150px;">
+                <label style="display: block; font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.25rem;">Сортування суми</label>
+                <select name="sortOrder" style="width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 6px;">
+                    <option value="">Від найновіших (за замовчуванням)</option>
+                    <option value="amount_desc" selected="@(ViewBag.SortOrder == "amount_desc")">Від найбільшої</option>
+                    <option value="amount_asc" selected="@(ViewBag.SortOrder == "amount_asc")">Від найменшої</option>
+                    <option value="date_asc" selected="@(ViewBag.SortOrder == "date_asc")">Спочатку старі</option>
+                </select>
+            </div>
+            <div style="display: flex; align-items: flex-end; gap: 0.5rem;">
+                <button type="submit" class="btn btn-primary" style="padding: 0.5rem 1rem;">Застосувати</button>
+                <a href="/Home/Orders" class="btn btn-outline" style="padding: 0.5rem 1rem;">Скинути</a>
+            </div>
+        </form>
+    </div>
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Дата</th>
+                    <th>Клієнт</th>
+                    <th>Менеджер</th>
+                    <th>Сума (₴)</th>
+                    <th>Статус</th>
+                    <th>Дії</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var o in Model)
+                    {
+                        <tr>
+                            <td>#@o.OrderId</td>
+                            <td>@o.OrderDate.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td class="fw-bold">@o.ClientName</td>
+                            <td>@o.EmployeeName</td>
+                            <td class="text-accent fw-bold">@o.TotalAmount.ToString("N2")</td>
+                            <td>
+                                <form method="post" action="/Home/UpdateOrderStatus" style="display: flex; gap: 0.5rem;">
+                                    <input type="hidden" name="orderId" value="@o.OrderId" />
+                                    <select name="status" style="padding: 0.25rem 0.5rem; border-radius: 4px; border: 1px solid var(--border-color); font-size: 0.875rem; min-width: 110px;">
+                                        <option value="Новий" selected="@(o.Status == "Новий")">Новий</option>
+                                        <option value="В обробці" selected="@(o.Status == "В обробці")">В обробці</option>
+                                        <option value="Виконується" selected="@(o.Status == "Виконується")">Виконується</option>
+                                        <option value="Виконано" selected="@(o.Status == "Виконано")">Виконано</option>
+                                        <option value="Скасовано" selected="@(o.Status == "Скасовано")">Скасовано</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-outline" style="padding: 0.25rem 0.5rem; border-color: var(--accent-secondary); color: var(--accent-secondary);" title="Зберегти статус">✓</button>
+                                </form>
+                            </td>
+                            <td>
+                                <a href="~/Home/OrderDetails/@o.OrderId" class="btn btn-sm btn-outline">Деталі</a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted">Немає даних для відображення</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

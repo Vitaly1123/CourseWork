@@ -1,0 +1,60 @@
+@model Client
+@{
+    ViewData["Title"] = "Додати клієнта";
+    ViewData["Subtitle"] = "Реєстрація нового клієнта в системі";
+}
+
+<div class="card" style="max-width: 720px;">
+    <div class="card-header">
+        <h2 class="card-title">👥 Новий клієнт</h2>
+    </div>
+    <form method="post" action="/Home/AddClient" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1.2rem;">
+        <div>
+            <label style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 0.35rem;">Назва компанії *</label>
+            <input type="text" name="CompanyName" value="@Model?.CompanyName" required
+                   placeholder="ТОВ «Назва»"
+                   style="width: 100%; padding: 0.6rem 0.8rem; border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.9rem;" />
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div>
+                <label style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 0.35rem;">Контактна особа</label>
+                <input type="text" name="ContactName" value="@Model?.ContactName"
+                       placeholder="Прізвище Ім'я"
+                       style="width: 100%; padding: 0.6rem 0.8rem; border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.9rem;" />
+            </div>
+            <div>
+                <label style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 0.35rem;">Телефон</label>
+                <input type="tel" name="Phone" value="@Model?.Phone"
+                       placeholder="+380XXXXXXXXX"
+                       style="width: 100%; padding: 0.6rem 0.8rem; border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.9rem;" />
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem;">
+            <div>
+                <label style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 0.35rem;">Email</label>
+                <input type="email" name="Email" value="@Model?.Email"
+                       placeholder="email@example.com"
+                       style="width: 100%; padding: 0.6rem 0.8rem; border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.9rem;" />
+            </div>
+            <div>
+                <label style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 0.35rem;">Знижка (%)</label>
+                <input type="number" name="Discount" value="@(Model?.Discount ?? 0)" min="0" max="100" step="0.5"
+                       style="width: 100%; padding: 0.6rem 0.8rem; border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.9rem;" />
+            </div>
+        </div>
+
+        <div>
+            <label style="display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 0.35rem;">Адреса</label>
+            <input type="text" name="Address" value="@Model?.Address"
+                   placeholder="м. Київ, вул. ..."
+                   style="width: 100%; padding: 0.6rem 0.8rem; border: 1px solid var(--border-color); border-radius: 8px; font-size: 0.9rem;" />
+        </div>
+
+        <div style="display: flex; gap: 0.75rem; padding-top: 0.5rem;">
+            <button type="submit" class="btn btn-primary" style="padding: 0.6rem 1.5rem;">💾 Зберегти</button>
+            <a href="/Home/Clients" class="btn btn-outline" style="padding: 0.6rem 1.5rem;">Скасувати</a>
+        </div>
+    </form>
+</div>
